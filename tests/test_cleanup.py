@@ -264,3 +264,25 @@ def test_cli_stdin_pipe():
                           capture_output=True, cwd=ROOT)
     assert proc.returncode == 0
     assert proc.stdout.decode() == "hi - there"
+
+
+def test_app_launcher_modes(monkeypatch):
+    from ai_cleanup import app
+    monkeypatch.setattr(app, "_stdin_has_data", lambda: False)
+    if sys.platform != "win32":
+        assert app._want_cli(["file.txt"])
+        assert not app._want_cli([])
+        assert not app._want_cli(["--gui"])
+    monkeypatch.setattr(app, "_stdin_has_data", lambda: True)
+    if sys.platform != "win32":
+        assert app._want_cli([])
+
+
+def test_app_launcher_runs_cli(tmp_path):
+    f = tmp_path / "a.txt"
+    f.write_text(f"x{ZWSP}y", encoding="utf-8")
+    code = "import sys; from ai_cleanup.app import main; sys.exit(main())"
+    proc = subprocess.run([sys.executable, "-c", code, str(f)], capture_output=True, cwd=ROOT,
+                          stdin=subprocess.DEVNULL, timeout=60)
+    assert proc.returncode == 0, proc.stderr
+    assert (tmp_path / "a.cleaned.txt").read_text(encoding="utf-8") == "xy"

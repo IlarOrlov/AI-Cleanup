@@ -20,7 +20,23 @@ It has a desktop GUI (drag and drop) and a scriptable CLI, and works on Linux, W
 
 ZWJ/ZWNJ and variation selectors that emoji, Persian/Arabic or Indic scripts actually need are kept by default; `--strict` removes them too.
 
-## Install
+## Download (no Python needed)
+
+Grab a single file from the [latest release](https://github.com/IlarOrlov/AI-Cleanup/releases/latest):
+
+| System | File |
+|---|---|
+| Windows 10/11 (64-bit) | `AI-Cleanup-windows-x64.exe` |
+| Linux (x86_64, glibc 2.35+: Ubuntu 22.04+, Debian 12+, Fedora 36+...) | `AI-Cleanup-linux-x86_64` |
+
+- **Double-click** it to open the GUI. On Windows you can also drag files onto the `.exe`.
+- **From a terminal**, it accepts the same arguments as the `ai-cleanup` CLI below, e.g. `AI-Cleanup-windows-x64.exe report.docx` or `./AI-Cleanup-linux-x86_64 --check essay.txt`.
+- **Linux:** make it executable first: `chmod +x AI-Cleanup-linux-x86_64`. On X11 the GUI needs `libxcb-cursor0` (`sudo apt install libxcb-cursor0`); Wayland desktops need nothing extra.
+- **Windows SmartScreen** may warn because the file is not code-signed: click **More info** -> **Run anyway**.
+- The first start takes a few seconds while the bundled files unpack.
+- Verify downloads against `SHA256SUMS.txt` in the release.
+
+## Install from source
 
 Requires Python 3.9+. ffmpeg is optional and is only needed for audio/video.
 
@@ -94,3 +110,18 @@ python -m pytest
 ```
 
 CI runs the test suite on Linux, Windows and macOS.
+
+### Releasing
+
+Bump `version` in `pyproject.toml` and `__version__` in `ai_cleanup/__init__.py`, then:
+
+```bash
+git tag v1.0.1 && git push origin v1.0.1
+```
+
+The Release workflow builds the Windows and Linux single-file executables with PyInstaller, smoke-tests them, and publishes them with checksums. Build locally with:
+
+```bash
+python -m pip install ".[gui]" pyinstaller
+pyinstaller --onefile --windowed --name AI-Cleanup --paths . --collect-submodules ai_cleanup packaging/launch.py
+```
