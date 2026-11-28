@@ -1,93 +1,35 @@
 {
   "version": "1.0",
-  "timestamp": "2026-11-23T09:18:36Z",
+  "timestamp": "2026-11-28T11:53:24Z",
   "phase": null,
-  "phase_name": "v1.0 initial build",
+  "phase_name": "v1.0 release: single-file executables",
   "phase_dir": null,
   "plan": null,
-  "task": 7,
-  "total_tasks": 7,
+  "task": 5,
+  "total_tasks": 5,
   "status": "paused",
   "completed_tasks": [
-    {
-      "id": 1,
-      "name": "Core cleaners: text, markup, RTF, Office/ODF/EPUB, images, PDF, media",
-      "status": "done",
-      "commit": "7d385f0"
-    },
-    {
-      "id": 2,
-      "name": "docx.js generator-fingerprint handling (validated on user's Investigation_Report_Template.docx)",
-      "status": "done",
-      "commit": "7d385f0"
-    },
-    {
-      "id": 3,
-      "name": "Cross-platform CLI (ai-cleanup, python -m ai_cleanup, stdin pipe, --check/--json/--reveal)",
-      "status": "done",
-      "commit": "7d385f0"
-    },
-    {
-      "id": 4,
-      "name": "PySide6 GUI (Files tab + Paste text tab), offscreen smoke-tested with screenshots",
-      "status": "done",
-      "commit": "7d385f0"
-    },
-    {
-      "id": 5,
-      "name": "26 pytest tests, README, pyproject, CI workflow; pushed to origin/main",
-      "status": "done",
-      "commit": "7d385f0"
-    },
-    {
-      "id": 6,
-      "name": "CI green on all platforms",
-      "status": "done",
-      "commit": "see git log (ci: install Qt system libraries)",
-      "progress": "run 45145509789: all 6 jobs pass"
-    }
+    {"id": 1, "name": "Launcher ai_cleanup/app.py: GUI on double-click / no args; CLI with args or piped stdin; Windows windowed exe reattaches to parent console via AttachConsole", "status": "done", "commit": "aba875b"},
+    {"id": 2, "name": "Local Linux PyInstaller build verified (CLI file clean, stdin pipe, --version, offscreen GUI)", "status": "done", "commit": "aba875b"},
+    {"id": 3, "name": ".github/workflows/release.yml: v* tag -> build ubuntu-22.04 + windows-latest, pytest, smoke tests, publish with SHA256SUMS", "status": "done", "commit": "aba875b"},
+    {"id": 4, "name": "Launcher tests (28 passing) + README Download and Releasing sections", "status": "done", "commit": "aba875b"},
+    {"id": 5, "name": "Tagged v1.0.0; Release run 46141556465 all jobs green; release published", "status": "done", "commit": "aba875b"}
   ],
-  "remaining_tasks": [
-    {
-      "id": 7,
-      "name": "Optional (offered, not requested yet): app-menu .desktop launcher for the GUI",
-      "status": "not_started"
-    }
-  ],
+  "remaining_tasks": [],
   "blockers": [],
   "async_jobs": [],
-  "human_actions_pending": [],
+  "human_actions_pending": [
+    {"action": "Double-click AI-Cleanup-windows-x64.exe on a real Windows machine to confirm the GUI looks right", "context": "CI only verifies the GUI process starts and stays alive; not visually checked", "blocking": false}
+  ],
   "decisions": [
-    {
-      "decision": "PySide6 GUI in a uv venv (.venv)",
-      "rationale": "System Python 3.14 has no tkinter and no pip; PySide6 gives native drag-drop and works on Linux/Windows/macOS"
-    },
-    {
-      "decision": "Never overwrite by default; write name.cleaned.ext via temp file + os.replace",
-      "rationale": "Safe and atomic on Windows and Linux"
-    },
-    {
-      "decision": "Do NOT remove pixel-level watermarks (SynthID etc.) and do NOT build a GPTZero/style-detector evasion rewriter",
-      "rationale": "Out of scope by design: tool strips hidden artifacts and metadata, not authorship disguise. Told the user explicitly"
-    },
-    {
-      "decision": "Code/data files use 'code' profile: smart quotes left untouched",
-      "rationale": "Replacing quotes can break string literals, JSON, CSV"
-    },
-    {
-      "decision": "Markup: typography only in text nodes, never in attributes or <script>/<style>",
-      "rationale": "Keeps HTML/XML valid"
-    },
-    {
-      "decision": "Keep ZWJ/ZWNJ/VS where emoji or Arabic/Persian/Indic need them (--strict removes)",
-      "rationale": "Avoid corrupting legitimate text"
-    },
-    {
-      "decision": "Decorative emoji removal is opt-in (--symbols); ballot boxes kept",
-      "rationale": "User's Hebrew template uses U+2610 as form checkboxes"
-    }
+    {"decision": "PyInstaller --onefile --windowed, one binary per OS serving both GUI and CLI", "rationale": "User asked for one file per platform that they can run and send to others"},
+    {"decision": "Linux: any args or piped/redirected stdin -> CLI; otherwise GUI", "rationale": "TTY-based detection opened the GUI when stdout was captured (tool/scripts)"},
+    {"decision": "Windows: CLI only when a parent console or redirected std handles exist; files dropped on exe open in GUI", "rationale": "Windowed exe has no console; drag-drop onto exe should open GUI"},
+    {"decision": "Linux build on ubuntu-22.04, Python 3.12", "rationale": "Oldest available glibc for broad distro compatibility"},
+    {"decision": "Release workflow refuses to publish if tag != ai_cleanup.__version__", "rationale": "Prevents mislabeled releases"},
+    {"decision": "No code signing", "rationale": "Requires a paid certificate; README documents SmartScreen 'Run anyway'"}
   ],
   "uncommitted_files": [],
-  "next_action": "Nothing required. Optional: app-menu .desktop launcher for the GUI if the user wants it.",
-  "context_notes": "Repo /home/feanor/Desktop/AI-Cleanup, remote github.com/IlarOrlov/AI-Cleanup. GUI was launched for the user (PID 22771, .venv/bin/ai-cleanup-gui). Cleaned copy of user's doc: ~/Downloads/Investigation_Report_Template.cleaned.docx."
+  "next_action": "Nothing required. Optional: delete stale handoff files, app icon for the exe, code signing, macOS build, or .desktop launcher.",
+  "context_notes": "Release: https://github.com/IlarOrlov/AI-Cleanup/releases/tag/v1.0.0 (Windows 55 MB, Linux 85 MB). Local untracked build outputs in dist/ and build/ (gitignored). To release again: bump version in pyproject.toml and ai_cleanup/__init__.py, then git tag vX.Y.Z && git push origin vX.Y.Z."
 }
